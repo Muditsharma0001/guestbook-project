@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Celestial Guestbook — Share Your Spark (Firebase)</title>
+  
+  <!-- SEO Tags -->
+  <meta name="description" content="A gorgeous, cloud-based guestbook powered by Firebase Firestore. Inscribe your thoughts in real-time.">
+  <meta name="author" content="Celestial Guestbook">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+  
+  <!-- Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- DYNAMIC CONFIGURATION ALERT (Hidden when Firebase is fully configured) -->
+  <div id="unconfigured-alert-banner" class="config-banner" style="display: none;">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    <span>Running in local simulated database mode. Inscribe your details in <strong>firebase-config.js</strong> to connect to Firebase.</span>
+  </div>
+
+  <!-- FLOATING ORBS BACKDROP -->
+  <div class="glowing-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-container">
+      <a href="#" class="logo">
+        <div class="logo-icon">
+          <i class="fa-solid fa-feather-pointed"></i>
+        </div>
+        <span class="logo-text">Celestial Guestbook</span>
+      </a>
+      
+      <div class="nav-actions">
+        <button class="btn-icon" id="btn-export" title="Export Signatures (JSON)">
+          <i class="fa-solid fa-download"></i>
+        </button>
+        <button class="btn-icon" id="btn-admin" title="Admin Moderator Portal">
+          <i class="fa-solid fa-shield-halved"></i>
+        </button>
+        <button class="btn-icon" id="theme-toggle" title="Switch Theme">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main>
+    
+    <!-- LEFT PANEL: SIGNATURE WORKBENCH -->
+    <div class="creator-panel">
+      
+      <section class="glass-card">
+        <div class="panel-header" style="margin-bottom: 1.5rem;">
+          <h1>Leave a Spark</h1>
+          <p>Sign our guestbook to leave a lasting footprint in the digital cosmos.</p>
+        </div>
+
+        <form id="submission-form" class="guestbook-form" novalidate>
+          <!-- Name field -->
+          <div class="input-group">
+            <div class="input-label">
+              <span>Your Name</span>
+              <span id="name-validation-msg" style="color: var(--error); font-size: 0.75rem;"></span>
+            </div>
+            <input 
+              type="text" 
+              id="input-name" 
+              class="input-field" 
+              placeholder="e.g. Alex Johnson"
+              minlength="2"
+              maxlength="50"
+              required
+              autocomplete="name"
+            >
+          </div>
+
+          <!-- Message field -->
+          <div class="input-group">
+            <div class="input-label">
+              <span>Your Message</span>
+              <span class="char-counter" id="message-char-count">0 / 500</span>
+            </div>
+            <textarea 
+              id="input-message" 
+              class="input-field" 
+              placeholder="Write something heartwarming, funny, or inspirational..."
+              minlength="5"
+              maxlength="500"
+              required
+            ></textarea>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" id="btn-submit-message" class="btn-submit">
+            <span>Cast Message</span>
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </form>
+      </section>
+
+      <!-- METRICS BOARD -->
+      <section class="glass-card" style="padding: 1.5rem;">
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-val" id="stat-total-messages">0</div>
+            <div class="stat-lbl">Sparks Cast</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="stat-total-likes">0</div>
+            <div class="stat-lbl">Hearts Received</div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- RIGHT PANEL: SIGNAL STREAM -->
+    <div class="feed-container">
+      
+      <!-- CONTROLS & UTILITIES -->
+      <section class="feed-controls">
+        <div class="search-wrapper">
+          <i class="fa-solid fa-magnifying-glass search-icon"></i>
+          <input type="text" id="feed-search" class="search-input" placeholder="Search comments by keyword or name...">
+        </div>
+
+        <div class="filter-actions">
+          <button class="btn-filter active" id="sort-latest">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <span>Latest</span>
+          </button>
+          <button class="btn-filter" id="sort-popular">
+            <i class="fa-solid fa-fire"></i>
+            <span>Popular</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- STREAM FEED -->
+      <section class="messages-feed" id="messages-feed-list">
+        <!-- Message cards rendered dynamically -->
+      </section>
+
+      <!-- PAGINATION -->
+      <div class="pagination-container" id="pagination-wrapper">
+        <button class="btn-load-more" id="btn-load-more">
+          <i class="fa-solid fa-circle-notch fa-spin" id="load-more-spinner" style="display: none;"></i>
+          <span>Gather More Sparks</span>
+          <i class="fa-solid fa-chevron-down" id="load-more-arrow"></i>
+        </button>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- TOAST ALERTS CONTAINER -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- ADMIN CREDENTIAL MODAL -->
+  <div class="modal-overlay" id="admin-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Moderator Portal</h3>
+        <button class="modal-close" id="admin-modal-close">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1.25rem;">
+        Provide the administrator key to unlock soft-delete operations. (Default key is <strong>admin123</strong>)
+      </p>
+      <div class="input-group" style="margin-bottom: 1.5rem;">
+        <label class="input-label" for="admin-secret-input">Admin Secret Key</label>
+        <input type="password" id="admin-secret-input" class="input-field" placeholder="••••••••">
+      </div>
+      <button class="btn-submit" id="btn-admin-auth" style="width: 100%;">
+        <span>Authenticate</span>
+        <i class="fa-solid fa-unlock-keyhole"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- APPLICATION SCRIPTS (Imported as ES6 module) -->
+  <script type="module" src="script.js"></script>
+</body>
+</html>
