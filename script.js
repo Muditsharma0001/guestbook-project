@@ -19,9 +19,7 @@ const state = {
   limit: 50,
   search: '',
   sortBy: 'latest', // 'latest' | 'popular'
-  adminSecret: localStorage.getItem('admin_secret') || '',
-  likedMessages: JSON.parse(localStorage.getItem('liked_messages') || '[]'),
-  isAdminAuthenticated: false
+  likedMessages: JSON.parse(localStorage.getItem('liked_messages') || '[]')
 };
 
 // SELECTORS
@@ -39,11 +37,7 @@ const dom = {
   sortLatest: document.getElementById('sort-latest'),
   sortPopular: document.getElementById('sort-popular'),
   btnExport: document.getElementById('btn-export'),
-  btnAdmin: document.getElementById('btn-admin'),
-  adminModal: document.getElementById('admin-modal'),
-  adminModalClose: document.getElementById('admin-modal-close'),
-  adminSecretInput: document.getElementById('admin-secret-input'),
-  btnAdminAuth: document.getElementById('btn-admin-auth'),
+
   toastContainer: document.getElementById('toast-container'),
   statTotalMessages: document.getElementById('stat-total-messages'),
   statTotalLikes: document.getElementById('stat-total-likes'),
@@ -61,11 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Live timestamp refreshers
   setInterval(updateRelativeTimestamps, 30000);
 
-  // Authenticate stored admin key
-  if (state.adminSecret === 'admin123') {
-    state.isAdminAuthenticated = true;
-    updateAdminVisualState();
-  }
+
 });
 
 // EVENT LISTENERS
@@ -106,15 +96,7 @@ function setupEventListeners() {
 
   // Admin and Utilities
   dom.btnExport.addEventListener('click', exportSignatures);
-  dom.btnAdmin.addEventListener('click', () => {
-    dom.adminSecretInput.value = state.adminSecret;
-    dom.adminModal.classList.add('show');
-  });
-  dom.adminModalClose.addEventListener('click', () => dom.adminModal.classList.remove('show'));
-  dom.btnAdminAuth.addEventListener('click', handleAdminAuth);
-  dom.adminModal.addEventListener('click', (e) => {
-    if (e.target === dom.adminModal) dom.adminModal.classList.remove('show');
-  });
+
 
   // Replies submission hooks (event delegation for nested elements)
   dom.feedList.addEventListener('submit', handleNestedReplySubmit);
@@ -308,24 +290,7 @@ async function handleNestedReplySubmit(e) {
   }
 }
 
-// Soft deletion action
-window.deleteMessage = async function(id) {
-  if (!confirm("Soft-delete this message?")) return;
 
-  try {
-    const messageDocRef = doc(db, "messages", id);
-    
-    // Perform soft delete by setting flag
-    await updateDoc(messageDocRef, {
-      isDeleted: true
-    });
-
-    showToast("Message deleted.", "success");
-  } catch (error) {
-    console.error("Firestore delete failed:", error);
-    showToast("Delete action failed.", "error");
-  }
-};
 
 // ----------------------------------------------------
 // UI LAYOUT RENDERING & SEARCH
@@ -395,7 +360,6 @@ function renderFeed() {
             </span>
           </div>
         </div>
-        
         <div class="card-actions">
           <button class="btn-action btn-like ${isLiked ? 'liked' : ''}" onclick="likeMessage('${msg._id}', this)">
             <i class="fa-solid fa-heart"></i>
@@ -405,11 +369,6 @@ function renderFeed() {
             <i class="fa-solid fa-reply"></i>
             <span>Reply</span>
           </button>
-          ${state.isAdminAuthenticated ? `
-            <button class="btn-action btn-delete" onclick="deleteMessage('${msg._id}')">
-              <i class="fa-regular fa-trash-can"></i>
-            </button>
-          ` : ''}
         </div>
       </div>
 
@@ -613,29 +572,7 @@ function updateStatistics() {
   dom.statTotalLikes.textContent = totalLikes;
 }
 
-// ----------------------------------------------------
-// ADMINISTRATIVE PORTAL
-// ----------------------------------------------------
-function handleAdminAuth() {
-  const key = dom.adminSecretInput.value.trim();
-  if (key === 'admin123') {
-    state.adminSecret = key;
-    state.isAdminAuthenticated = true;
-    localStorage.setItem('admin_secret', key);
-    updateAdminVisualState();
-    dom.adminModal.classList.remove('show');
-    showToast("Moderator authorization unlocked!", "success");
-    renderFeed();
-  } else {
-    showToast("Invalid admin key credentials.", "error");
-  }
-}
 
-function updateAdminVisualState() {
-  dom.btnAdmin.style.borderColor = 'var(--success)';
-  dom.btnAdmin.style.color = 'var(--success)';
-  dom.btnAdmin.setAttribute('title', 'Admin Mode Active');
-}
 
 // EXPORT ALL
 function exportSignatures() {

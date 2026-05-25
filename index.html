@@ -48,9 +48,6 @@
         <button class="btn-icon" id="btn-export" title="Export Signatures (JSON)">
           <i class="fa-solid fa-download"></i>
         </button>
-        <button class="btn-icon" id="btn-admin" title="Admin Moderator Portal">
-          <i class="fa-solid fa-shield-halved"></i>
-        </button>
         <button class="btn-icon" id="theme-toggle" title="Switch Theme">
           <i class="fa-solid fa-moon"></i>
         </button>
@@ -172,28 +169,7 @@
   <!-- TOAST ALERTS CONTAINER -->
   <div class="toast-container" id="toast-container"></div>
 
-  <!-- ADMIN CREDENTIAL MODAL -->
-  <div class="modal-overlay" id="admin-modal">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h3 class="modal-title">Moderator Portal</h3>
-        <button class="modal-close" id="admin-modal-close">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1.25rem;">
-        Provide the administrator key to unlock soft-delete operations. (Default key is <strong>admin123</strong>)
-      </p>
-      <div class="input-group" style="margin-bottom: 1.5rem;">
-        <label class="input-label" for="admin-secret-input">Admin Secret Key</label>
-        <input type="password" id="admin-secret-input" class="input-field" placeholder="••••••••">
-      </div>
-      <button class="btn-submit" id="btn-admin-auth" style="width: 100%;">
-        <span>Authenticate</span>
-        <i class="fa-solid fa-unlock-keyhole"></i>
-      </button>
-    </div>
-  </div>
+
 
   <!-- APPLICATION SCRIPTS (Imported as ES6 module) -->
   <script type="module" src="script.js"></script>
